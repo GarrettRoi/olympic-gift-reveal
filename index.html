@@ -168,7 +168,7 @@
 
 <div class="scene hidden" id="scName"><div class="name" id="nameEl"></div></div>
 <div class="scene hidden" id="scCongrats"><div class="congrats" id="congratsEl"></div></div>
-<div class="scene hidden" id="scLine2"><div class="line2" id="line2El"></div></div>
+<div class="scene hidden" id="scLine2"><div class="line2" id="line2El">Your family loves you dearly!<br>You are our champion!</div></div>
 <div class="scene hidden" id="scGift"><div class="giftis" id="giftEl">YOUR GIFT IS<span class="dots"><span>.</span><span>.</span><span>.</span></span></div></div>
 
 <div class="whiteout" id="whiteout"></div>
@@ -330,14 +330,14 @@ function doFlash(v=.9){flash.style.opacity=0;flash.classList.remove('go');void f
    timers never fire on a phone, tapping walks through the whole animation. */
 const STEPS=[
   {at:900,  fn:()=>{show('scName');$('nameEl').classList.add('in');boom(.8);doFlash(.9)}},                                             // 1 NAME slams in
-  {at:3400, fn:()=>{$('scName').classList.add('hidden');show('scCongrats');$('congratsEl').classList.add('in');shimmer()}},            // 2 CONGRATULATIONS
-  {at:3800, fn:()=>{fwOn=true;$('lasers').style.opacity=1;crowdSwell(10)}},                                                            // 3 fireworks + lasers
-  {at:8200, fn:()=>{$('scCongrats').classList.add('hidden');show('scLine2');$('line2El').classList.add('in')}},                        // 4 champion line
-  {at:12600,fn:()=>{$('scLine2').classList.add('hidden');show('scGift');$('giftEl').classList.add('in');boom(.5)}},                    // 5 YOUR GIFT IS...
-  {at:15300,fn:()=>{crowdSwell(4);['beam1','beam2','beam3','beam4'].forEach(i=>$(i).style.opacity=1)}},                                // 6 rising tension
-  {at:17300,fn:()=>{$('scGift').classList.add('hidden');whiteout.classList.add('go');fanfare()}},                                      // 7 white out
-  {at:18400,fn:()=>{$('reveal').classList.add('in');whiteout.classList.add('out');setTimeout(()=>$('reveal').classList.add('focus'),150)}}, // 8 reveal
-  {at:21500,fn:()=>{$('finalword').classList.add('in');doFlash(.5)}},                                                                  // 9 final word
+  {at:3200, fn:()=>{$('scName').classList.add('hidden');show('scLine2');$('line2El').classList.add('in');shimmer()}},                  // 2 "Your family loves you dearly! You are our champion!"
+  {at:6400, fn:()=>{$('scLine2').classList.add('hidden');show('scCongrats');$('congratsEl').classList.add('in')}},                      // 3 CONGRATULATIONS
+  {at:6800, fn:()=>{fwOn=true;$('lasers').style.opacity=1;crowdSwell(10)}},                                                            // 4 fireworks + lasers
+  {at:11000,fn:()=>{$('scCongrats').classList.add('hidden');show('scGift');$('giftEl').classList.add('in');boom(.5)}},                  // 5 YOUR GIFT IS...
+  {at:13700,fn:()=>{crowdSwell(4);['beam1','beam2','beam3','beam4'].forEach(i=>$(i).style.opacity=1)}},                                // 6 rising tension
+  {at:15700,fn:()=>{$('scGift').classList.add('hidden');whiteout.classList.add('go');fanfare()}},                                      // 7 white out
+  {at:16800,fn:()=>{$('reveal').classList.add('in');whiteout.classList.add('out');setTimeout(()=>$('reveal').classList.add('focus'),150)}}, // 8 reveal
+  {at:19900,fn:()=>{$('finalword').classList.add('in');doFlash(.5)}},                                                                  // 9 final word
 ];
 let step=0, timer=null, prevAt=0, lastTap=0;
 
