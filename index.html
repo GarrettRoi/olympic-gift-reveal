@@ -184,7 +184,7 @@
 <div class="gate" id="gate">
   <div class="ring">🎁</div>
   <div class="gtitle">YOU'VE GOT MAIL</div>
-  <div class="gsub">Tap to open · sound on 🔊</div>
+  <div class="gsub">Tap to open · sound on 🔊 <span style="opacity:.5;font-size:12px" id="ver">· v3</span></div>
 </div>
 
 <script>
@@ -306,11 +306,18 @@ function shimmer(){const a=ac();if(!a)return;const t=a.currentTime;
 
 /* ------- timeline ------- */
 const $=id=>document.getElementById(id);
+/* JS liveness + tap diagnostics (visible in the small text under "TAP TO OPEN") */
+(function(){
+  const v=document.getElementById('ver');
+  if(v) v.textContent='· v3 ✓';
+  window.__tapPing=()=>{ if(v) v.textContent='· v3 ✓ tap!'; };
+})();
 const flash=$('flash'),whiteout=$('whiteout');
 function show(id,cls='in'){const el=$(id);el.classList.remove('hidden');requestAnimationFrame(()=>el.classList.add(cls))}
 function doFlash(v=.9){flash.style.opacity=0;flash.classList.remove('go');void flash.offsetWidth;flash.style.opacity=v? '':'0';flash.classList.add('go')}
 
 function beginShow(){
+  window.__tapPing && window.__tapPing();
   if (beginShow.done) return;
   beginShow.done = true;
   try { ac(); } catch (e) {}            // unlock audio, never let it block visuals
