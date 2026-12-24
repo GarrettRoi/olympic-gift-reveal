@@ -37,13 +37,19 @@
      animation:camflash 1.1s steps(1) infinite}
   @keyframes camflash{0%{opacity:0}12%{opacity:1}22%{opacity:0}37%{opacity:.9}47%{opacity:0}66%{opacity:.8}72%{opacity:0}88%{opacity:.7}100%{opacity:0}}
 
-  /* ---------- spotlights ---------- */
-  .spot{position:absolute;top:-20%;left:50%;width:55vmax;height:160vmax;transform-origin:top center;
-    background:linear-gradient(180deg,rgba(255,244,214,.30),rgba(255,244,214,.05) 55%,transparent 80%);
-    clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);mix-blend-mode:screen;filter:blur(2px);opacity:0}
-  .s1{animation:sweep 7s ease-in-out infinite alternate}
-  .s2{animation:sweep 7s ease-in-out infinite alternate-reverse}
-  @keyframes sweep{from{transform:translateX(-50%) rotate(-38deg)}to{transform:translateX(-50%) rotate(38deg)}}
+  /* ---------- searchlight beams (red-carpet style, grounded) ---------- */
+  .beam{position:absolute;bottom:-4%;width:30vmax;height:170vmax;transform-origin:bottom center;
+    background:linear-gradient(0deg,rgba(255,250,225,.55) 0%,rgba(255,248,215,.22) 30%,rgba(255,248,215,.07) 60%,transparent 85%);
+    clip-path:polygon(42% 100%,58% 100%,100% 0,0 0);
+    filter:blur(7px);mix-blend-mode:screen;opacity:0;transition:opacity 2s}
+  .b1{left:-8%;animation:beamswing 9s ease-in-out infinite alternate}
+  .b2{left:38%;animation:beamswing 7s ease-in-out infinite alternate-reverse}
+  .b3{right:-8%;animation:beamswing 11s ease-in-out infinite alternate;animation-delay:-3s}
+  .b4{left:20%;width:20vmax;animation:beamswing 6s ease-in-out infinite alternate-reverse;animation-delay:-2s;opacity:0;transition:opacity 2s}
+  @keyframes beamswing{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+  .flare{position:absolute;bottom:2%;width:14px;height:14px;border-radius:50%;
+    background:#fff;box-shadow:0 0 22px 8px rgba(255,250,220,.8),0 0 60px 24px rgba(255,244,200,.35);
+    opacity:0;transition:opacity 2s}
 
   /* ---------- laser beams ---------- */
   .lasers{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity 1s}
@@ -146,8 +152,13 @@
   <div class="sky"></div>
   <div class="stars"></div>
   <div class="crowd" id="crowd"></div>
-  <div class="spot s1" id="spot1"></div>
-  <div class="spot s2" id="spot2"></div>
+  <div class="beam b1" id="beam1"></div>
+  <div class="beam b2" id="beam2"></div>
+  <div class="beam b3" id="beam3"></div>
+  <div class="beam b4" id="beam4"></div>
+  <div class="flare" id="flare1" style="left:-6%"></div>
+  <div class="flare" id="flare2" style="left:48.5%"></div>
+  <div class="flare" id="flare3" style="right:-5%"></div>
   <div class="lasers" id="lasers"></div>
 </div>
 
@@ -297,7 +308,7 @@ $('gate').addEventListener('click',()=>{
 function start(){
   // ambience up
   $('crowd').style.opacity=1;
-  $('spot1').style.opacity=1;$('spot2').style.opacity=.8;
+  ['beam1','beam2','beam3','flare1','flare2','flare3'].forEach(i=>$(i).style.opacity=1);
   crowdSwell(7);
 
   // 1) NAME slams in
@@ -316,7 +327,7 @@ function start(){
   setTimeout(()=>{$('scLine2').classList.add('hidden');show('scGift');$('giftEl').classList.add('in');boom(.5)},12600);
 
   // 6) rising tension -> white out
-  setTimeout(()=>{crowdSwell(4);$('spot1').style.opacity=1.4;$('spot2').style.opacity=1.4},15300);
+  setTimeout(()=>{crowdSwell(4);['beam1','beam2','beam3','beam4'].forEach(i=>$(i).style.opacity=1)},15300);
   setTimeout(()=>{$('scGift').classList.add('hidden');whiteout.classList.add('go');fanfare()},17300);
 
   // 7) reveal image, focus in
