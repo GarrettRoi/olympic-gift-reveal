@@ -305,6 +305,36 @@ function tone(f,t0,dur,vol=.16,type='sawtooth'){const a=ac();if(!a)return;const 
   g.gain.exponentialRampToValueAtTime(.001,t+dur);
   const fl=a.createBiquadFilter();fl.type='lowpass';fl.frequency.value=2600;
   o.connect(fl).connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.1);}
+/* brassy trumpet voice: detuned saw+square through a sweeping lowpass, with vibrato */
+function trumpet(f,t0,dur,vol=.22){
+  const a=ac();if(!a)return;const t=a.currentTime+t0;
+  const o1=a.createOscillator();o1.type='sawtooth';
+  const o2=a.createOscillator();o2.type='square';o2.detune.value=6;
+  const g=a.createGain(),fl=a.createBiquadFilter();
+  fl.type='lowpass';fl.Q.value=4;
+  fl.frequency.setValueAtTime(420,t);
+  fl.frequency.linearRampToValueAtTime(3600,t+.07);
+  fl.frequency.setTargetAtTime(1300,t+dur*.7,.1);
+  o1.frequency.setValueAtTime(f*.982,t);o1.frequency.linearRampToValueAtTime(f,t+.05);
+  o2.frequency.setValueAtTime(f,t);
+  const vib=a.createOscillator();vib.frequency.value=5.5;
+  const vg=a.createGain();vg.gain.value=f*.007;vib.connect(vg);vg.connect(o1.frequency);vg.connect(o2.frequency);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.05);
+  g.gain.setValueAtTime(vol,t+Math.max(.06,dur*.75));g.gain.linearRampToValueAtTime(.0001,t+dur);
+  o1.connect(fl);o2.connect(fl);fl.connect(g);g.connect(a.destination);
+  o1.start(t);o2.start(t);vib.start(t);
+  o1.stop(t+dur+.05);o2.stop(t+dur+.05);vib.stop(t+dur+.05);
+}
+/* Bugler's Dream (Leo Arnaud) — the Olympic fanfare, Part A, in D */
+const NOTE={Fs4:369.99,A4:440,D5:587.33,E5:659.25,Fs5:739.99,G5:783.99};
+function buglersDream(t0,spb=.5){
+  const seq=[['Fs4',2],['A4',1],['D5',.5],['D5',.5],      // "daa, da-da daa..."
+             ['E5',1],['Fs5',1],['D5',.5],['E5',.5],['E5',.5],
+             ['E5',1],['E5',1],['Fs5',.5],['E5',.5],['D5',.5],['E5',.25],['Fs5',.25],['G5',.25],['Fs5',.25],['E5',2]];
+  let t=t0;
+  for(const [n,b] of seq){trumpet(NOTE[n],t,b*spb*.94,.22);t+=b*spb}
+  return t-t0;
+}
 function fanfare(){ // rising "bugler's dream" style arpeggio + hold chord
   const seq=[[261.6,0],[329.6,.14],[392,.28],[523.3,.42],[659.3,.56],[784,.7]];
   seq.forEach(([f,t])=>{tone(f,t,.9,.14);tone(f/2,t,.9,.08,'triangle')});
@@ -318,8 +348,8 @@ const $=id=>document.getElementById(id);
 /* JS liveness + tap diagnostics (visible in the small text under "TAP TO OPEN") */
 (function(){
   const v=document.getElementById('ver');
-  if(v) v.textContent='· v4 ✓';
-  window.__tapPing=(txt)=>{ if(v) v.textContent='· v4 ✓ '+(txt||'tap!'); };
+  if(v) v.textContent='· v5 ✓';
+  window.__tapPing=(txt)=>{ if(v) v.textContent='· v5 ✓ '+(txt||'tap!'); };
 })();
 const flash=$('flash'),whiteout=$('whiteout');
 function show(id,cls='in'){const el=$(id);el.classList.remove('hidden');requestAnimationFrame(()=>el.classList.add(cls))}
@@ -333,7 +363,7 @@ const STEPS=[
   {at:3200, fn:()=>{$('scName').classList.add('hidden');show('scLine2');$('line2El').classList.add('in');shimmer()}},                  // 2 "Your family loves you dearly! You are our champion!"
   {at:6400, fn:()=>{$('scLine2').classList.add('hidden');show('scCongrats');$('congratsEl').classList.add('in')}},                      // 3 CONGRATULATIONS
   {at:6800, fn:()=>{fwOn=true;$('lasers').style.opacity=1;crowdSwell(10)}},                                                            // 4 fireworks + lasers
-  {at:11000,fn:()=>{$('scCongrats').classList.add('hidden');show('scGift');$('giftEl').classList.add('in');boom(.5)}},                  // 5 YOUR GIFT IS...
+  {at:11000,fn:()=>{$('scCongrats').classList.add('hidden');show('scGift');$('giftEl').classList.add('in');boom(.5);buglersDream(0)}},            // 5 YOUR GIFT IS... + Bugler's Dream trumpet fanfare
   {at:13700,fn:()=>{crowdSwell(4);['beam1','beam2','beam3','beam4'].forEach(i=>$(i).style.opacity=1)}},                                // 6 rising tension
   {at:15700,fn:()=>{$('scGift').classList.add('hidden');whiteout.classList.add('go');fanfare()}},                                      // 7 white out
   {at:16800,fn:()=>{$('reveal').classList.add('in');whiteout.classList.add('out');setTimeout(()=>$('reveal').classList.add('focus'),150)}}, // 8 reveal
