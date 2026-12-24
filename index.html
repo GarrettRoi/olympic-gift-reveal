@@ -181,11 +181,20 @@
 
 <div class="flash" id="flash"></div>
 
-<div class="gate" id="gate">
+<div class="gate" id="gate" role="button" style="cursor:pointer;touch-action:manipulation">
   <div class="ring">🎁</div>
   <div class="gtitle">YOU'VE GOT MAIL</div>
-  <div class="gsub">Tap to open · sound on 🔊 <span style="opacity:.5;font-size:12px" id="ver">· v3</span></div>
+  <div class="gsub">Tap to open · sound on 🔊 <span style="opacity:.5;font-size:12px" id="ver">· v4</span></div>
 </div>
+
+<!-- early tap catcher: records a tap even if the big script below is still loading -->
+<script>
+  window.__earlyTap = false;
+  const __et = () => { window.__earlyTap = true; };
+  document.addEventListener('pointerdown', __et, {capture:true, once:true});
+  document.addEventListener('touchend',  __et, {capture:true, once:true});
+  document.addEventListener('click',     __et, {capture:true, once:true});
+</script>
 
 <script>
 const NAME = (new URLSearchParams(location.search).get('name') || 'Jeff').toUpperCase();
@@ -309,12 +318,43 @@ const $=id=>document.getElementById(id);
 /* JS liveness + tap diagnostics (visible in the small text under "TAP TO OPEN") */
 (function(){
   const v=document.getElementById('ver');
-  if(v) v.textContent='· v3 ✓';
-  window.__tapPing=()=>{ if(v) v.textContent='· v3 ✓ tap!'; };
+  if(v) v.textContent='· v4 ✓';
+  window.__tapPing=(txt)=>{ if(v) v.textContent='· v4 ✓ '+(txt||'tap!'); };
 })();
 const flash=$('flash'),whiteout=$('whiteout');
 function show(id,cls='in'){const el=$(id);el.classList.remove('hidden');requestAnimationFrame(()=>el.classList.add(cls))}
 function doFlash(v=.9){flash.style.opacity=0;flash.classList.remove('go');void flash.offsetWidth;flash.style.opacity=v? '':'0';flash.classList.add('go')}
+
+/* Tap-driven show: the whole screen is a button. Timers still play the show
+   automatically, but every tap jumps straight to the next beat — so even if
+   timers never fire on a phone, tapping walks through the whole animation. */
+const STEPS=[
+  {at:900,  fn:()=>{show('scName');$('nameEl').classList.add('in');boom(.8);doFlash(.9)}},                                             // 1 NAME slams in
+  {at:3400, fn:()=>{$('scName').classList.add('hidden');show('scCongrats');$('congratsEl').classList.add('in');shimmer()}},            // 2 CONGRATULATIONS
+  {at:3800, fn:()=>{fwOn=true;$('lasers').style.opacity=1;crowdSwell(10)}},                                                            // 3 fireworks + lasers
+  {at:8200, fn:()=>{$('scCongrats').classList.add('hidden');show('scLine2');$('line2El').classList.add('in')}},                        // 4 champion line
+  {at:12600,fn:()=>{$('scLine2').classList.add('hidden');show('scGift');$('giftEl').classList.add('in');boom(.5)}},                    // 5 YOUR GIFT IS...
+  {at:15300,fn:()=>{crowdSwell(4);['beam1','beam2','beam3','beam4'].forEach(i=>$(i).style.opacity=1)}},                                // 6 rising tension
+  {at:17300,fn:()=>{$('scGift').classList.add('hidden');whiteout.classList.add('go');fanfare()}},                                      // 7 white out
+  {at:18400,fn:()=>{$('reveal').classList.add('in');whiteout.classList.add('out');setTimeout(()=>$('reveal').classList.add('focus'),150)}}, // 8 reveal
+  {at:21500,fn:()=>{$('finalword').classList.add('in');doFlash(.5)}},                                                                  // 9 final word
+];
+let step=0, timer=null, prevAt=0, lastTap=0;
+
+function runStep(i){ try{STEPS[i].fn()}catch(e){} step=i+1; }
+function schedule(){
+  if(step>=STEPS.length) return;
+  const gap=Math.max(400, STEPS[step].at - prevAt);
+  prevAt=STEPS[step].at;
+  timer=setTimeout(()=>{timer=null;runStep(step);schedule()},gap);
+}
+function advance(){                    // one tap = next beat
+  if(!beginShow.done || step>=STEPS.length) return;
+  if(timer){clearTimeout(timer);timer=null}
+  runStep(step);
+  schedule();
+  window.__tapPing && window.__tapPing();
+}
 
 function beginShow(){
   window.__tapPing && window.__tapPing();
@@ -324,50 +364,35 @@ function beginShow(){
   try {
     $('gate').style.transition='opacity .6s';$('gate').style.opacity=0;
     setTimeout(()=>$('gate').remove(),650);
-    start();
   } catch (e) {
-    // last-resort: even if something throws, force the show to continue
     try { $('gate').remove(); } catch (_) {}
-    start();
   }
+  start();
 }
 $('gate').addEventListener('click', beginShow);
 $('gate').addEventListener('touchend', e => { e.preventDefault(); beginShow(); });
+
+/* whole-screen tap button: starts the show, then advances beat by beat */
+function screenTap(){
+  const now=Date.now();
+  if(!beginShow.done){ lastTap=now; beginShow(); return; }
+  if(now-lastTap<700) return;          // dedupe pointerdown+click of one gesture
+  lastTap=now;
+  advance();
+}
+document.addEventListener('pointerdown', screenTap, {capture:true});
+document.addEventListener('touchend',  e => { if(e.target.closest && e.target.closest('#gate'))return; screenTap(); }, {capture:true});
+document.addEventListener('click',     screenTap, {capture:true});
+
+/* if the phone was tapped while the big script was still loading, start now */
+if (window.__earlyTap) setTimeout(beginShow, 300);
 
 function start(){
   // ambience up
   $('crowd').style.opacity=1;
   ['beam1','beam2','beam3','flare1','flare2','flare3'].forEach(i=>$(i).style.opacity=1);
   crowdSwell(7);
-
-  // 1) NAME slams in
-  setTimeout(()=>{show('scName');$('nameEl').classList.add('in');boom(.8);doFlash(.9)},900);
-
-  // 2) CONGRATULATIONS cascade
-  setTimeout(()=>{$('scName').classList.add('hidden');show('scCongrats');$('congratsEl').classList.add('in');shimmer()},3400);
-
-  // 3) fireworks + lasers on
-  setTimeout(()=>{fwOn=true;$('lasers').style.opacity=1;crowdSwell(10)},3800);
-
-  // 4) champion line
-  setTimeout(()=>{$('scCongrats').classList.add('hidden');show('scLine2');$('line2El').classList.add('in')},8200);
-
-  // 5) YOUR GIFT IS...
-  setTimeout(()=>{$('scLine2').classList.add('hidden');show('scGift');$('giftEl').classList.add('in');boom(.5)},12600);
-
-  // 6) rising tension -> white out
-  setTimeout(()=>{crowdSwell(4);['beam1','beam2','beam3','beam4'].forEach(i=>$(i).style.opacity=1)},15300);
-  setTimeout(()=>{$('scGift').classList.add('hidden');whiteout.classList.add('go');fanfare()},17300);
-
-  // 7) reveal image, focus in
-  setTimeout(()=>{
-    $('reveal').classList.add('in');
-    whiteout.classList.add('out');
-    setTimeout(()=>$('reveal').classList.add('focus'),150);
-  },18400);
-
-  // 8) final word + endless fireworks behind
-  setTimeout(()=>{$('finalword').classList.add('in');doFlash(.5)},21500);
+  schedule();
 }
 
 /* ticket image embedded at build time */
